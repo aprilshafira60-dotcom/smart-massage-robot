@@ -40,7 +40,8 @@ arm:
   # Selain versi ini hanya dry-run yang diizinkan.
   required_firmware: "6.7.2-massage"
   simulate: false
-  port: /dev/ttyACM0                       # Teensy 4.1 (cek: ls /dev/ttyACM*)
+  # nama tetap Teensy (tidak berubah saat USB dicabut-pasang, beda dengan ttyACM0/1); cek: ls -l /dev/serial/by-id
+  port: /dev/serial/by-id/usb-Teensyduino_USB_Serial_18631670-if00
   baud: 9600
   robot_params_file: ar4_robot_params.yaml # relatif ke folder config ini
   send_robot_params: true

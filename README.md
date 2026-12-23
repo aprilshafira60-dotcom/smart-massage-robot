@@ -50,7 +50,7 @@ Alur saat robot dijalankan: `hardware.launch.py` → GUI → `scanner_node.py` (
 
 | Perangkat | Firmware / driver | Koneksi |
 |---|---|---|
-| Lengan AR4 (Teensy 4.1) + load cell HX711 | [`firmware/arm_teensy`](firmware/arm_teensy) (6.7.2-massage) | USB serial `/dev/ttyACM0` @ 9600 |
+| Lengan AR4 (Teensy 4.1) + load cell HX711 | [`firmware/arm_teensy`](firmware/arm_teensy) (6.7.2-massage) | USB serial `/dev/serial/by-id/usb-Teensyduino_…` (atau `/dev/ttyACM0`) @ 9600 |
 | Gantry XY (ESP32) | [`firmware/gantry_esp32`](firmware/gantry_esp32) (micro-ROS) | USB serial @ 115200, dicari otomatis |
 | RPLiDAR A1 | `rplidar_ros` | USB serial, dicari otomatis |
 | Kamera Logitech C922 (opsional) | `v4l2_camera` | USB, dicari lewat nama |
@@ -168,7 +168,9 @@ Saat mulai, launch mencetak port yang dipakai. Perangkat yang tidak ditemukan di
 Contoh port manual: `ros2 launch smm_pijat hardware.launch.py mcu_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1`.
 
 Lengan (Teensy) disambungkan dari GUI lewat tombol **Hubungkan lengan**. Port-nya ada di `hardware.yaml`
-(`arm.port`).
+(`arm.port`). Di mesin ini dipakai nama tetap `/dev/serial/by-id/usb-Teensyduino_USB_Serial_18631670-if00`,
+yang tidak berubah saat USB dicabut-pasang (beda dengan `/dev/ttyACM0`/`ttyACM1`). Angka di nama itu adalah
+nomor seri Teensy, jadi untuk Teensy lain cek namanya dengan `ls -l /dev/serial/by-id` lalu ganti `arm.port`.
 
 ### Urutan pertama kali di mesin
 
