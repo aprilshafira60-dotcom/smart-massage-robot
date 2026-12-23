@@ -1,0 +1,53 @@
+# Bokong dan paha belakang: otot tebal yang aman untuk pressing dan kneading.
+#   BL54 (Zhibian)   setinggi foramen sakral ke-4, 3 cun dari garis tengah
+#   GB30 (Huantiao)  sepertiga jarak dari trokanter mayor ke hiatus sakralis (sisi bokong)
+#   BL36 (Chengfu)   tengah lipatan bokong
+#   BL37 (Yinmen)    tengah paha belakang (hamstring)
+# Dihindari: sakrum dan krista iliaka (tonjolan tulang), lipat lutut / fossa poplitea
+# (BL40: pembuluh darah dan saraf), tekanan tepat di garis tengah sakrum.
+# Lokasi = perkiraan literatur akupresur; cek dengan pembimbing/terapis sebelum uji kontak.
+name: Bokong dan Paha Belakang
+description: Pressing BL54, GB30, BL36, BL37 dan kneading gluteus medius serta hamstring kiri-kanan.
+region: bokong & paha
+defaults:
+  depth_mm: 7
+  contact_speed_mm_s: 8
+
+steps:
+  - name: Tekan bokong
+    technique: pressing
+    points:
+      - {segment: [waist, hip], s: 0.95, lateral_mm: 90, label: BL54}
+      - {at: hip, lateral_ratio: 0.75, label: GB30}
+    mirror: true
+    cycles: 3
+    hold_s: 3.0
+    release_height_mm: 5
+
+  - name: Remas gluteus medius
+    technique: kneading
+    points:
+      - {segment: [waist, hip], s: 0.8, lateral_mm: 110, label: gluteus medius}
+    mirror: true
+    radius_mm: 18
+    circles: 4
+    segments_per_circle: 12
+
+  - name: Tekan paha belakang
+    technique: pressing
+    points:
+      - {segment: [hip, knee], s: 0.05, lateral_ratio: 0.5, label: BL36}
+      - {segment: [hip, knee], s: 0.45, lateral_ratio: 0.5, label: BL37}
+    mirror: true
+    cycles: 3
+    hold_s: 3.0
+    release_height_mm: 5
+
+  - name: Remas hamstring
+    technique: kneading
+    points:
+      - {segment: [hip, knee], s: 0.45, lateral_ratio: 0.5, label: hamstring}
+    mirror: true
+    radius_mm: 15
+    circles: 4
+    segments_per_circle: 12

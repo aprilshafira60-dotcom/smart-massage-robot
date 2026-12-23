@@ -1,0 +1,40 @@
+# Pinggang / punggung bawah: tekan titik lumbal di kiri-kanan tulang belakang
+# (sekitar L2-L5), lalu remas melingkar otot quadratus lumborum.
+# Dihindari: garis tengah tulang belakang; area ginjal / ujung rusuk melayang (BL23 setinggi
+# L2 hanya ditekan ringan); sisi pinggang yang curam (kneading QL di 60 mm, bukan 75 mm:
+# pada 75 mm lingkaran datar menekan sisi yang miring terlalu dalam, lihat Eksperimen 4).
+# Lokasi = perkiraan literatur akupresur; cek dengan pembimbing/terapis sebelum uji kontak.
+name: Pinggang
+description: Pressing titik lumbal kiri-kanan (L2 ringan) dan kneading melingkar punggung bawah.
+region: punggung bawah
+defaults:
+  depth_mm: 6
+  contact_speed_mm_s: 8
+
+steps:
+  - name: Tekan L2 - tekanan ringan
+    technique: pressing
+    depth_mm: 4                     # setinggi ginjal
+    points:
+      - {at: waist, lateral_mm: 45, label: BL23}                              # L2
+    mirror: true
+    cycles: 3
+    hold_s: 2.0
+
+  - name: Tekan titik lumbal
+    technique: pressing
+    points:
+      - {segment: [waist, hip], s: 0.35, lateral_mm: 45, label: BL25}         # L4
+      - {segment: [waist, hip], s: 0.65, lateral_mm: 40, label: BL26}         # L5
+    mirror: true
+    cycles: 3
+    hold_s: 2.5
+
+  - name: Remas punggung bawah
+    technique: kneading
+    points:
+      - {segment: [waist, hip], s: 0.2, lateral_mm: 60, label: QL}            # quadratus lumborum, di bawah rusuk
+    mirror: true
+    radius_mm: 18
+    circles: 4
+    segments_per_circle: 12

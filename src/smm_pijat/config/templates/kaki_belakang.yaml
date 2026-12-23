@@ -1,0 +1,34 @@
+# Kaki belakang: urut paha belakang (hamstring) dan betis. Lipat lutut (fossa
+# poplitea) dilewati karena sensitif: jalur paha berhenti sebelum lutut, jalur betis
+# mulai sesudahnya. Tiap kaki berada kira-kira di setengah lebar tubuh dari garis tengah.
+name: Kaki Belakang
+description: Urut hamstring dan betis kiri-kanan, menghindari lipat lutut.
+region: kaki
+defaults:
+  depth_mm: 5
+  contact_speed_mm_s: 10
+
+steps:
+  - name: Urut paha belakang
+    technique: sweeping
+    path: {segment: [hip, knee], from: 0.15, to: 0.85, lateral_ratio: 0.5, step_mm: 10}
+    mirror: true
+    passes: 3
+    mode: auto
+    sweep_gantry_speed_mm_s: 10
+
+  - name: Urut betis
+    technique: sweeping
+    path: {segment: [knee, ankle], from: 0.15, to: 0.8, lateral_ratio: 0.5, step_mm: 10}
+    mirror: true
+    passes: 3
+    mode: auto
+    sweep_gantry_speed_mm_s: 10
+
+  - name: Tekan betis
+    technique: pressing
+    points:
+      - {segment: [knee, ankle], s: 0.35, lateral_ratio: 0.5, label: BL57}
+    mirror: true
+    cycles: 3
+    hold_s: 2.0

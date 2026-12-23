@@ -1,0 +1,64 @@
+# Parameter lengan yang dikirim ke Teensy lewat perintah UP setiap kali terhubung
+# (sama seperti yang dilakukan HMI AR4). Firmware TIDAK menyimpannya; tanpa UP,
+# Teensy memakai nilai bawaan stok AR4 di main_67.x.cpp yang SALAH untuk lengan ini.
+#
+# Sumber nilai: setelan HMI AR4 peneliti terdahulu
+#   ~/GUI-Robot-ARM-/ARconfig.json (sama dengan custom.json), 5 Agustus 2026.
+#
+# PERINGATAN: versi sebelumnya file ini berisi default stok AR4 (motor_dir/cal_dir
+# J1, J3, J4, J6 berbeda). Akibatnya J3, J4, J6 berputar MENJAUHI limit switch saat
+# kalibrasi dan menabrak batas mekanis. Jangan ganti nilai arah tanpa membandingkan
+# dengan HMI dan menguji satu joint dulu (lihat README, bagian kalibrasi).
+
+# Frame tool relatif ke flange J6 (HMI: TFx..TFrx). z = 65 mm = end-effector + load cell.
+tool_frame: {x: 0.0, y: 0.0, z: 65.0, rz: 0.0, ry: 0.0, rx: 0.0}
+
+#              J1 J2 J3 J4 J5 J6 J7 J8 J9
+motor_dir:   [1, 1, 0, 0, 1, 0, 1, 1, 1]   # HMI J*MotDir
+cal_dir:     [0, 0, 1, 0, 0, 1, 0, 0, 0]   # HMI J*CalDir
+# Arah fisik saat mencari limit switch (firmware driveLimit):
+#   pin DIR = HIGH jika cal_dir == motor_dir, LOW jika berbeda
+#   J1 LOW, J2 LOW, J3 LOW, J4 HIGH, J5 LOW, J6 LOW
+
+limits_pos: [170, 120, 52, 165, 75, 200]   # derajat, HMI J*PosLim
+limits_neg: [170, 42, 89, 180, 105, 150]   # derajat, HMI J*NegLim
+
+# Buku PA Nauval Tabel 3.8 (sama dengan HMI J*StepDeg), KECUALI J5:
+# Sejak 2026-12-23 driver J5 diset microstep 32 = 6400 pulse/rev (dulu 3200),
+# arus 3,5 A, peak current 4,0 A (setelan DIP driver, tidak dikirim software).
+# Pulse/rev 2x -> J5 steps/deg 2x: 87.44 * 6400/3200 = 174.88.
+steps_per_deg: [88.888, 222.222, 111.111, 199.111, 174.88, 88.888]
+
+# hitungan encoder per step motor = EncCPR / DriveMS
+# (4000/800, 4000/1600, 4000/800, 4000/1600, 4000/6400, 4000/1600)
+enc_mult: [5.0, 2.5, 5.0, 2.5, 0.625, 2.5]
+
+# Tabel DH firmware: [theta_offset (deg), alpha (deg), d (mm), a (mm)] per joint
+# (sama dengan HMI J*ΘDHpar, J*αDHpar, J*dDHpar, J*aDHpar)
+dh:
+  - [0.0,    0.0,   160.0,   0.0]
+  - [-90.0, -90.0,    0.0,  64.2]
+  - [0.0,    0.0,     0.0, 305.0]
+  - [0.0,  -90.0,   223.5,   0.0]
+  - [0.0,   90.0,     0.0,   0.0]
+  - [180.0, -90.0,   46.0,   0.0]
+
+calibration:
+  # offset kalibrasi per joint (derajat), HMI J*calOff
+  offsets_deg: [0.0, 15.0, 15.0, 11.5, 90.0, 0.0]
+  # tahap kalibrasi seperti HMI: tahap 1 = J*CalStatVal, tahap 2 = J*CalStatVal2
+  stages:
+    - [1, 2, 3]
+    - [4, 5, 6]
+  # Software MENOLAK kalibrasi semua joint sampai ini diubah ke true. Ubah hanya setelah
+  # setiap joint dikalibrasi sendiri-sendiri (tombol "Kalibrasi Jn saja" di GUI) dan
+  # terbukti bergerak MENUJU limit switch-nya.
+  verified: false
+
+# Load cell HX711 di Teensy (DT pin 34, SCK pin 35), butuh firmware 6.7.2-massage.
+load_cell:
+  enabled: true
+  # hitungan HX711 per gram. 0 = belum dikalibrasi -> gaya dianggap tidak valid.
+  # Kalibrasi: ros2 run massage_arm ar4_cli force-tare, lalu force-cal <gram beban acuan>,
+  # salin angka yang dicetak ke sini.
+  scale_counts_per_gram: 0.0

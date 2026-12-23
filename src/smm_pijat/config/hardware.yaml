@@ -1,0 +1,122 @@
+# Konfigurasi hardware Smart Massage Machine (smm_pijat).
+#
+# Sumber nilai:
+#   gantry   -> Robot-ARM-Firmware-main/programnew/Program Gantry XY Fix.cpp (ESP32, micro-ROS)
+#   arm      -> massage_arm/config/massage_controller.yaml + firmware main_67.2_massage.cpp (Teensy 4.1)
+#   lidar    -> lidar_camera_fusion/urdf/scanner_bridge.urdf (gantry_joint z=0.888, lidar pitch -90 deg)
+#   camera   -> scanner_bridge.urdf (gantry_to_camera + camera_to_optical) dan webcam_calibration.yaml
+#
+# Frame dunia = base_link (kasur), satuan mm di file ini:
+#   +X = arah jalan gantry (sepanjang tubuh), +Y = melintang, +Z = ke atas, z = 0 kira-kira permukaan kasur.
+# Nilai bertanda TODO harus diukur di mesin sebelum kontak dengan tubuh.
+
+data_dir: ~/smm_data                 # sesi scan, rencana, dan log disimpan di sini
+
+gantry:
+  # ESP32 "Program Gantry XY Fix": X1/X2 (STEP 19/22, DIR 18/23), Y (STEP 26, DIR 25),
+  # home X1=14, X2=13, Y=27 (NC ke GND), E-stop GPIO 32. Batas DEFAULT_MAX_X_MM / DEFAULT_MAX_Y_MM.
+  # Batas gerak = koordinat setelah homing (home = 0, 0 di sisi limit switch). Harus SAMA dengan
+  # parameter ESP32 min/max_x_mm, min/max_y_mm (GUI tab "Kalibrasi gantry" -> Samakan batas).
+  # Y: ESP32 menyimpan -245..+245 (490 mm, tengah = 0); di sini 0..490 sehingga tengah = 245.
+  limits_mm: [0.0, 1650.0, 0.0, 490.0]     # x_min, x_max, y_min, y_max
+  travel_speed_mm_s: 30.0                  # DEFAULT_SPEED_MM_S firmware
+  acceleration_mm_s2: 150.0                # DEFAULT_ACCEL_MM_S2 firmware
+  # Y (ulir, 320 pulsa/mm) lebih lambat dari X: firmware membatasi Y ke parameter ESP32
+  # max_speed_y_mm_s / max_acceleration_y_mm_s2 (bawaan 10 mm/s, 50 mm/s2). Samakan nilai ini.
+  max_speed_y_mm_s: 10.0
+  tolerance_mm: 1.5
+  stale_s: 1.0                             # /current_position dianggap hilang setelah ini
+  topics:
+    position: /current_position            # geometry_msgs/Point: x, y (mm); z = 1 saat E-stop
+    target: /target_position               # geometry_msgs/Point
+    speed: /speed                          # std_msgs/Float32 (mm/s)
+    acceleration: /acceleration            # std_msgs/Float32 (mm/s^2)
+    calibrate: /calibrate                  # std_msgs/Bool -> homing
+
+arm:
+  # Firmware lengan: Robot-ARM-Firmware-main, env teensy41_massage (src/main_67.2_massage.cpp).
+  # BUKAN Robot-ARM-Firmware-program_v2: pin J7-J9 dipetakan untuk gantry di Teensy (di mesin ini
+  # gantry memakai ESP32), protokol load cell berbeda, dan tanpa force stop saat lengan bergerak.
+  # Selain versi ini hanya dry-run yang diizinkan.
+  required_firmware: "6.7.2-massage"
+  simulate: false
+  port: /dev/ttyACM0                       # Teensy 4.1 (cek: ls /dev/ttyACM*)
+  baud: 9600
+  robot_params_file: ar4_robot_params.yaml # relatif ke folder config ini
+  send_robot_params: true
+  force_source: teensy                     # teensy (HX711 pin 34/35) | topic | none
+  # Pemasangan lengan, DITURUNKAN dari program pijat peneliti terdahulu
+  # (~/GUI-Robot-ARM-/Massage Back.ar4, Massage Legs.ar4), bukan diukur:
+  #   - sumbu Z lengan ke ATAS (Z=230 aman, Z=155 kontak kulit), tool menghadap bawah (Ry -175)
+  #   - tulang belakang di X lengan ~344 mm, sapuan sepanjang tubuh = sumbu Y lengan
+  # Jadi lengan berdiri di samping tubuh: X lengan melintang tubuh, Y lengan sepanjang tubuh.
+  # TODO UKUR di mesin: tinggi dasar lengan, sisi kiri/kanan, tanda Y (rz +90 atau -90).
+  mount_xyz_mm: [0.0, 99.0, 45.0]           # dasar lengan di y = 99 + gantry_y (= 344 mm dari tengah saat y=245)
+  mount_rpy_deg: [0.0, 0.0, -90.0]          # X lengan -> -Y dunia (ke arah tulang belakang), Y lengan -> +X dunia
+  follows_gantry_x: true
+  follows_gantry_y: true
+  gantry_x_sign: 1.0
+  gantry_y_sign: 1.0
+  # Ruang kerja aman (frame lengan, mm), dari rentang pose program peneliti
+  # (X 278..410, Y 20..170, Z 155..230) + ruang untuk transit. IK simulator/firmware tetap
+  # menjadi pemeriksa terakhir.
+  workspace_x_mm: [260.0, 400.0]
+  workspace_y_mm: [-30.0, 190.0]
+  workspace_z_mm: [0.0, 260.0]             # tool menghadap bawah: IK z -50..260 (maks 240 di x=400); 0 = ~45 mm di atas kasur
+  work_center_xy_mm: [344.0, 95.0]
+  use_current_tool_orientation: false
+  tool_orientation_deg: [0.0, -175.0, 0.0]  # nilai "Rz Ry Rx" seperti di program HMI (tool menghadap bawah)
+  wrist_config: F                           # seperti HMI ("$ F")
+  park_joints_deg: [0.0, 0.0, -89.0, 0.0, 0.0, 0.0]   # program Rest.ar4 peneliti (lengan tegak)
+  sim_start_joints_deg: [0.0, 0.0, 0.0, 0.0, 45.0, 0.0]  # program Home.ar4 peneliti
+
+lidar:
+  topic: /scan
+  # lidar_link relatif ke kereta X gantry (gantry_link) di URDF: xyz (0,0,888) mm, rpy (0,-90,0) deg.
+  mount_xyz_mm: [0.0, 0.0, 888.0]
+  mount_rpy_deg: [0.0, -90.0, 0.0]
+  follows_gantry_y: false                  # TODO: cek apakah LiDAR ikut kereta Y
+  range_min_mm: 150.0
+  range_max_mm: 1500.0
+  max_angle_from_down_deg: 70.0            # hanya sinar yang mengarah ke kasur
+
+camera:
+  # Kamera hanya untuk foto panorama; scan tubuh memakai LiDAR. hardware.launch.py mencari kamera
+  # gantry lewat nama USB-nya (/dev/v4l/by-id/*C922*). Webcam laptop tidak pernah dipakai; tanpa C922
+  # kamera tidak dijalankan.
+  device_match: "C922"
+  topic: /image_raw
+  calibration_file: camera_c922.yaml       # relatif ke folder config ini
+  # camera_optical_frame relatif ke gantry_link (dari URDF): (43+40, 35, -61.5) mm.
+  mount_xyz_mm: [83.0, 35.0, 826.5]
+  follows_gantry_y: false
+  u_axis: "+y"                             # arah kolom gambar di dunia
+  v_axis: "+x"                             # arah baris gambar di dunia
+  undistort: true
+
+scan:
+  start_mm: 0.0
+  end_mm: 1650.0
+  speed_mm_s: 30.0                         # <= 60 mm/s agar irisan LiDAR rapat (A1 ~10 Hz)
+  gantry_y_mm: null                        # posisi Y gantry saat scan (null = tidak diubah)
+  capture_spacing_mm: 10.0                 # jarak antar foto kamera
+  crop_x_mm: [-100.0, 1900.0]              # area kasur yang disimpan
+  crop_y_mm: [-450.0, 450.0]
+  crop_z_mm: [-100.0, 500.0]
+
+body:
+  head_at: auto                            # auto | x_min | x_max
+  grid_mm: 5.0                             # resolusi height map
+  min_height_mm: 15.0                      # tinggi di atas kasur agar dihitung tubuh
+  plane_threshold_mm: 6.0                  # RANSAC bidang kasur
+  max_neighbor_mm: 30.0                    # titik tanpa tetangga scan sejauh ini ditolak
+
+safety:
+  dry_run: true                            # gerakan di udara +dry_run_clearance_mm (DEFAULT)
+  # Ruang vertikal lengan kecil: dengan tool menghadap bawah z maks ~260 mm (frame lengan), kulit ~155
+  # (program peneliti: aman 230, kontak 155). dry-run + transit harus muat di ruang ini.
+  dry_run_clearance_mm: 40.0
+  transit_clearance_mm: 25.0               # di atas titik TERTINGGI tubuh (+ dry-run bila aktif)
+  max_depth_mm: 20.0
+  force_limit_n: 15.0                      # software + force stop firmware (FL)
+  force_required: true                     # kontak tanpa data gaya load cell dihentikan (dry-run tidak terpengaruh)

@@ -1,0 +1,48 @@
+# Bahu dan leher belakang: remas melingkar otot trapezius atas (antara pangkal leher
+# dan ujung bahu) dan otot infraspinatus di atas tulang belikat, lalu tekan di titik
+# "shoulder well" (GB21) dan di tengah tulang belikat (SI11).
+# Dihindari: leher (servikal) dan kepala; tepi tulang belikat dan spina skapula tidak
+# dipakai untuk kneading (tonjolan tulang).
+# Lokasi = perkiraan literatur akupresur; cek dengan pembimbing/terapis sebelum uji kontak.
+name: Bahu
+description: Kneading trapezius dan infraspinatus kiri-kanan, pressing di bahu dan area tulang belikat.
+region: bahu
+defaults:
+  depth_mm: 6
+  contact_speed_mm_s: 8
+
+steps:
+  - name: Remas trapezius
+    technique: kneading
+    points:
+      - {segment: [neck, shoulder], s: 0.7, lateral_ratio: 0.45, label: trapezius}
+    mirror: true
+    radius_mm: 15
+    circles: 4
+    segments_per_circle: 12
+
+  - name: Remas infraspinatus
+    technique: kneading
+    points:
+      - {segment: [shoulder, waist], s: 0.15, lateral_mm: 85, label: infraspinatus}   # fossa infraspinata, datar
+    mirror: true
+    radius_mm: 15
+    circles: 4
+    segments_per_circle: 12
+
+  - name: Tekan bahu
+    technique: pressing
+    points:
+      - {at: shoulder, lateral_ratio: 0.55, label: GB21}                      # tengah antara C7 dan akromion
+      - {segment: [shoulder, waist], s: 0.15, lateral_mm: 85, label: SI11}    # tengah skapula
+    mirror: true
+    cycles: 3
+    hold_s: 3.0
+    release_height_mm: 5
+
+  - name: Urut melintang bahu
+    technique: sweeping
+    path: {segment: [shoulder, waist], from: 0.05, to: 0.05, lateral_mm: [45, 140], step_mm: 8}
+    mirror: true
+    passes: 2
+    mode: arm_only

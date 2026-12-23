@@ -1,0 +1,33 @@
+# Relaksasi punggung: urut (effleurage) sepanjang otot erector spinae di kiri dan
+# kanan tulang belakang, dari bahu ke pinggul. Jalurnya lebih panjang dari jangkauan
+# lengan, jadi gantry berjalan pelan bersamaan dengan lengan (mode auto -> simultaneous).
+# Tidak ada tekanan langsung di atas tulang belakang (lateral >= 40 mm).
+name: Relaksasi Punggung
+description: Urut paravertebral kiri-kanan bahu -> pinggul, lalu remas melingkar sepanjang jalur yang sama.
+region: punggung
+defaults:
+  depth_mm: 5
+  approach_height_mm: 30
+  travel_speed_mm_s: 40
+  contact_speed_mm_s: 10
+  gantry_speed_mm_s: 30
+
+steps:
+  - name: Urut paravertebral
+    technique: sweeping
+    path: {segment: [shoulder, hip], from: 0.05, to: 0.92, lateral_mm: 45, step_mm: 10}
+    mirror: true
+    passes: 3
+    spacing_mm: 10
+    mode: auto
+    sweep_gantry_speed_mm_s: 10
+
+  - name: Remas sepanjang punggung
+    technique: kneading_path
+    path: {segment: [shoulder, waist], from: 0.1, to: 0.95, lateral_mm: 55, step_mm: 10}
+    mirror: true
+    radius_mm: 12
+    segments_per_circle: 10
+    circle_spacing_mm: 25
+    sweep_gantry_speed_mm_s: 4
+    mode: auto

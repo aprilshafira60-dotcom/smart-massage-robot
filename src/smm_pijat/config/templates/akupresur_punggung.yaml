@@ -1,0 +1,51 @@
+# Akupresur punggung: tekan berurutan di kiri-kanan tulang belakang, dari bahu ke pinggang.
+# Posisi titik dihitung proporsional antar landmark, jadi menyesuaikan tinggi pasien.
+#   garis dalam meridian kandung kemih  = 1,5 cun dari garis tengah  -> 45 mm
+#   garis luar                          = 3 cun dari garis tengah    -> 90 mm
+# Dihindari: garis tengah tulang belakang (prosesus spinosus, semua titik >= 45 mm),
+# tekanan dalam di area ginjal / ujung rusuk melayang (T11-L2): titik di sana punya
+# langkah sendiri dengan kedalaman kecil.
+# Lokasi = perkiraan literatur akupresur; cek dengan pembimbing/terapis sebelum uji kontak.
+name: Akupresur Punggung
+description: Pressing garis dalam dan garis luar kiri-kanan tulang belakang, bahu -> pinggang; area ginjal ditekan ringan.
+region: punggung
+defaults:
+  depth_mm: 7
+  contact_speed_mm_s: 6
+
+steps:
+  - name: Akupresur garis dalam
+    technique: pressing
+    points:
+      - {segment: [shoulder, waist], s: 0.10, lateral_mm: 45, label: BL13}   # setinggi T3
+      - {segment: [shoulder, waist], s: 0.25, lateral_mm: 45, label: BL15}   # T5
+      - {segment: [shoulder, waist], s: 0.40, lateral_mm: 45, label: BL17}   # T7, setinggi ujung bawah skapula
+      - {segment: [shoulder, waist], s: 0.55, lateral_mm: 45, label: BL18}   # T9
+    mirror: true
+    cycles: 2
+    hold_s: 3.0
+    release_height_mm: 5
+
+  - name: Akupresur garis luar
+    technique: pressing
+    points:
+      - {segment: [shoulder, waist], s: 0.10, lateral_mm: 90, label: BL42}   # T3, tepi dalam skapula
+      - {segment: [shoulder, waist], s: 0.25, lateral_mm: 90, label: BL44}   # T5
+      - {segment: [shoulder, waist], s: 0.55, lateral_mm: 90, label: BL47}   # T9
+    mirror: true
+    cycles: 2
+    hold_s: 3.0
+    release_height_mm: 5
+
+  - name: Area ginjal - tekanan ringan
+    technique: pressing
+    depth_mm: 4                     # T11-L2: ginjal dan ujung rusuk melayang di bawahnya
+    points:
+      - {segment: [shoulder, waist], s: 0.70, lateral_mm: 45, label: BL20}   # T11
+      - {segment: [shoulder, waist], s: 0.85, lateral_mm: 45, label: BL21}   # T12
+      - {at: waist, lateral_mm: 45, label: BL23}                             # L2
+      - {at: waist, lateral_mm: 90, label: BL52}                             # L2, garis luar
+    mirror: true
+    cycles: 2
+    hold_s: 2.0
+    release_height_mm: 5
